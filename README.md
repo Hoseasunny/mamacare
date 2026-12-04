@@ -1,7 +1,6 @@
 # MamaCare – Backend Build Plan (Hackathon)
 
-> **Rule: backend/functionality only. Do NOT touch `static/` or `templates/` (frontend).**  
-> All work happens in `app.py`, new backend modules, and the SQLite schema.
+> **Rule: respect role ownership and coordinate shared-file changes through a PR.** Each role may update the frontend files required for its feature, but must avoid overwriting another role's work.
 
 ---
 
@@ -110,7 +109,7 @@ appointments (id, patient_name, contact, facility, visit_type, appointment_date,
 ## 6. Definition of done (per role)
 
 - [ ] Feature works locally (`python app.py` runs without errors)
-- [ ] No frontend files (`static/`, `templates/`) were modified
+- [ ] Changes stay within the assigned role's scope and do not overwrite another role's work
 - [ ] Code committed on a feature branch (not `main`)
 - [ ] Pull request opened and reviewed by one teammate
 - [ ] PR merged into `main`
@@ -123,3 +122,26 @@ MamaCare fits **Track 4 — Pharmaceutical Innovation and Drug Discovery** (digi
 Optional: add **Track 1** AI risk scoring for high-risk pregnancies as Role F's feature.
 
 Decide your track in the team chat, assign Roles A–F, then start with Role A (auth) since everything else depends on users.
+
+
+### Role C — Notifications (Hosea)
+
+Implemented in `notifications.py` and integrated with appointment creation/status updates in `app.py`.
+
+Notification storage:
+```sql
+notifications (
+  id, appointment_id, recipient_name, recipient_contact, event_type,
+  title, message, channel, delivery_status, is_read, created_at,
+  read_at, delivered_at, provider_message_id
+)
+```
+
+- Booking requests create a persistent in-app notification for the patient.
+- Appointment status changes create a notification; unchanged statuses do not create duplicates.
+- Authenticated notification history is available through `GET /api/notifications`; it uses the verified `session['user_contact']` set by Role A's login flow.
+- Mark one as read with `POST /api/notifications/<id>/read` and mark all as read with `POST /api/notifications/read-all`; both use the authenticated session and accept no caller-supplied identity.
+- Patient and provider dashboards include a responsive notification centre with unread count, history, per-item read and mark-all-read actions.
+- The in-app channel is active. Email, SMS and WhatsApp are represented as extensible delivery channels but require provider credentials/adapters before external messages can be sent.
+- The API returns HTTP 401 until Role A's login flow stores the verified user's contact in `session['user_contact']`; this avoids letting a caller read another patient's notification history by changing a query parameter.
+- Automated service tests: `python -m unittest discover -s tests -v`.

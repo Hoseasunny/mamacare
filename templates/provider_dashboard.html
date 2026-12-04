@@ -3,7 +3,7 @@
 {% block content %}
 <section class="dashboard-shell provider-shell">
   <aside class="sidebar">
-    <div class="side-user"><div class="user-avatar provider-avatar">HC</div><div><b>Care Team Demo</b><small>Provider portal · Demo</small></div></div>
+    <div class="side-user"><div class="user-avatar provider-avatar">{{ profile.avatar_initial if profile else (current_user[0]|upper) }}</div><div><b>{{ profile.full_name if profile else current_user }}</b><small>{{ current_user }} · Provider portal</small></div></div>
     <span class="side-label">WORKSPACE</span>
     <a class="side-link active" href="{{ url_for('provider_dashboard') }}">▦ <span>Overview</span></a>
     <a class="side-link" href="{{ url_for('provider_dashboard') }}#requests">◷ <span>Appointment requests</span></a>
@@ -12,7 +12,7 @@
     <div class="side-help provider-help"><span>✚</span><b>Provider workspace</b><p>Use this demo to review requests and update appointment statuses.</p><a href="{{ url_for('about') }}">About the prototype →</a></div>
   </aside>
   <div class="dashboard-main">
-    <div class="dash-top"><div><span class="eyebrow">HEALTHCARE PROVIDER PORTAL</span><h1>Good morning, Care Team</h1><p>Review appointment requests and coordinate your demo schedule.</p></div><span class="date-chip">● Demo workspace</span></div>
+    <div class="dash-top"><div><span class="eyebrow">HEALTHCARE PROVIDER PORTAL</span><h1>Good morning, {{ profile.full_name if profile else current_user }}</h1><p>Review appointment requests and coordinate your demo schedule.</p></div><span class="date-chip">● Demo workspace</span></div>
     <div class="stats-grid provider-stats">
       <div class="stat-card"><span>Total requests</span><b>{{ total }}</b><small>All demo appointments</small><i>▦</i></div>
       <div class="stat-card"><span>Pending review</span><b>{{ pending }}</b><small>Awaiting an update</small><i>◷</i></div>

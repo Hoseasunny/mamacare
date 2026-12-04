@@ -6,7 +6,7 @@
   <div class="panel form-panel">
     <div class="panel-heading"><div><span class="eyebrow">APPOINTMENT DETAILS</span><h2>Tell us about your visit</h2></div><span class="form-step">01 / 01</span></div>
     <form method="POST" class="appointment-form">
-      <div class="form-row"><label>Full name *<input name="patient_name" required placeholder="e.g. Amina Demo"></label><label>Email or phone *<input name="contact" required placeholder="e.g. amina@example.test"></label></div>
+      <div class="form-row"><label>Full name *<input name="patient_name" required value="{{ current_profile.full_name if current_profile else '' }}" placeholder="e.g. Amina Demo"></label><label>Email or phone *<input name="contact" required value="{{ current_profile.phone if current_profile else '' }}" placeholder="e.g. amina@example.test"></label></div>
       <label>Healthcare facility *<select name="facility" required><option value="">Choose a facility</option>{% for facility in facilities %}<option value="{{ facility.name }}">{{ facility.name }} — {{ facility.location }}</option>{% endfor %}</select></label>
       <div class="form-row"><label>Visit type *<select name="visit_type" required><option value="">Select visit type</option><option>Antenatal visit</option><option>Postnatal visit</option><option>Maternal health consultation</option><option>Newborn care discussion</option></select></label><label>Preferred date *<input type="date" name="appointment_date" required></label></div>
       <label>Notes for the care team <textarea name="notes" rows="4" placeholder="Optional: write a brief, non-sensitive note or a question you would like to discuss."></textarea></label>

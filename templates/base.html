@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/notifications.js') }}"></script>
 </head>
 <body>
 <header class="site-header">
@@ -27,6 +28,19 @@
       {% else %}
       <a href="{{ url_for('login') }}">Log in</a>
       <a class="nav-cta" href="{{ url_for('register') }}">Create account</a>
+      {% endif %}
+      {% if request.endpoint in ['patient_dashboard', 'provider_dashboard'] %}
+      <div class="notification-area" data-notifications-root>
+        <button class="notification-trigger" type="button" aria-label="Open notifications" aria-expanded="false" aria-controls="notification-panel">
+          <span aria-hidden="true">♧</span><span class="notification-trigger-label">Notifications</span>
+          <span class="notification-count" data-notification-count hidden>0</span>
+        </button>
+        <section class="notification-panel" id="notification-panel" data-notification-panel hidden aria-label="Notifications">
+          <div class="notification-panel-heading"><div><span class="eyebrow">UPDATES</span><h2>Notifications</h2></div><button type="button" class="notification-read-all" data-notification-read-all>Mark all read</button></div>
+          <p class="notification-feedback" data-notification-feedback aria-live="polite">Loading your updates…</p>
+          <div class="notification-list" data-notification-list></div>
+        </section>
+      </div>
       {% endif %}
     </nav>
   </div>
