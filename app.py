@@ -471,7 +471,8 @@ def provider_medicine_access():
         if request.method == "POST":
             data = request.form
             try:
-                drug_data.report_availability(conn, int(data.get("medicine_id", "")),
+                medicine_id = drug_data.get_or_create_medicine(conn, data.get("medicine_name", ""))
+                drug_data.report_availability(conn, medicine_id,
                     int(data.get("facility_id", "")), data.get("availability", "unknown"),
                     data.get("quantity_note", ""), session["user_id"])
                 conn.commit()
