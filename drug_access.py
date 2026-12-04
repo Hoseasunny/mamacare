@@ -31,6 +31,70 @@ def init_schema(conn):
         FOREIGN KEY(patient_user_id) REFERENCES users(id))""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_stock_latest ON medicine_stock_reports(medicine_id, facility_id, reported_at DESC, id DESC)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_access_requests_status ON medicine_access_requests(status, created_at DESC)")
+    seed_medicine_catalogue(conn)
+
+
+# Common generic medicine names for catalogue search. This is a name directory only:
+# it intentionally contains no doses, treatment advice, or prescribing recommendations.
+COMMON_MEDICINES = (
+    "Abacavir", "Acetazolamide", "Acetylcysteine", "Aciclovir", "Acyclovir",
+    "Albendazole", "Allopurinol", "Amitriptyline", "Amlodipine", "Amoxicillin",
+    "Amoxicillin + Clavulanic acid", "Artemether + Lumefantrine", "Aspirin",
+    "Atorvastatin", "Azathioprine", "Azithromycin", "Baclofen", "Beclometasone",
+    "Benzathine benzylpenicillin", "Benzylpenicillin", "Betamethasone",
+    "Bisacodyl", "Budesonide", "Calamine", "Calcium carbonate", "Calcium gluconate",
+    "Captopril", "Carbamazepine", "Cefalexin", "Cefixime", "Cefotaxime",
+    "Ceftriaxone", "Cefuroxime", "Cetirizine", "Chloramphenicol",
+    "Chlorhexidine", "Chloroquine", "Ciprofloxacin", "Clarithromycin",
+    "Clindamycin", "Clotrimazole", "Codeine", "Co-trimoxazole", "Dexamethasone",
+    "Diazepam", "Diclofenac", "Dicyclomine", "Digoxin", "Dihydroartemisinin + Piperaquine",
+    "Docusate sodium", "Doxycycline", "Enalapril", "Enoxaparin", "Erythromycin",
+    "Ethambutol", "Ferrous fumarate", "Ferrous sulfate", "Fluconazole",
+    "Fluoxetine", "Folic acid", "Furosemide", "Gentamicin", "Glibenclamide",
+    "Gliclazide", "Glucose", "Haloperidol", "Heparin", "Hydralazine",
+    "Hydrochlorothiazide", "Hydrocortisone", "Ibuprofen", "Insulin",
+    "Ipratropium bromide", "Iron + Folic acid", "Isoniazid", "Labetalol",
+    "Lactulose", "Lamivudine", "Lamotrigine", "Levetiracetam", "Levothyroxine",
+    "Lidocaine", "Loperamide", "Loratadine", "Losartan", "Magnesium sulfate",
+    "Mebendazole", "Metformin", "Methyldopa", "Metoclopramide", "Metronidazole",
+    "Miconazole", "Misoprostol", "Morphine", "Multivitamin", "Naproxen",
+    "Nevirapine", "Nifedipine", "Nitrofurantoin", "Nystatin", "Omeprazole",
+    "Ondansetron", "Oral rehydration salts", "Oxytocin", "Paracetamol",
+    "Penicillin V", "Phenobarbital", "Phenytoin", "Phytomenadione (Vitamin K)",
+    "Potassium chloride", "Prednisolone", "Prednisone", "Propranolol",
+    "Ranitidine", "Rifampicin", "Rifampicin + Isoniazid", "Salbutamol",
+    "Sodium bicarbonate", "Sodium chloride", "Spironolactone", "Sulfadoxine + Pyrimethamine",
+    "Tenofovir", "Tetanus toxoid vaccine", "Thiamine (Vitamin B1)",
+    "Tranexamic acid", "Trimethoprim", "Valproic acid", "Vitamin A",
+    "Vitamin B complex", "Vitamin C", "Vitamin D", "Zinc sulfate"
+)
+
+
+def seed_medicine_catalogue(conn):
+    now = datetime.now().isoformat(timespec="seconds")
+    conn.executemany(
+        """INSERT OR IGNORE INTO medicines
+           (name, description, access_note, is_active, created_at, updated_at)
+           VALUES (?, 'Generic medicine name', '', 1, ?, ?)""",
+        [(name, now, now) for name in COMMON_MEDICINES],
+    )
+
+
+def get_or_create_medicine(conn, name):
+    """Resolve an existing medicine case-insensitively or add the provider's new name."""
+    clean_name = " ".join((name or "").strip().split())
+    if not clean_name:
+        raise ValueError("Enter a medicine name.")
+    if len(clean_name) > 120:
+        raise ValueError("Medicine name must be 120 characters or fewer.")
+    existing = conn.execute(
+        "SELECT id FROM medicines WHERE lower(name)=lower(?) AND is_active=1",
+        (clean_name,),
+    ).fetchone()
+    if existing:
+        return existing["id"] if hasattr(existing, "keys") else existing[0]
+    return create_medicine(conn, {"name": clean_name})
+
 
 def list_medicines(conn, *, active_only=True):
     sql = "SELECT * FROM medicines" + (" WHERE is_active=1" if active_only else "") + " ORDER BY name"
