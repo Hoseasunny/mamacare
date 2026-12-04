@@ -4,7 +4,7 @@
 <section class="page-hero"><span class="eyebrow">PROVIDER WORKSPACE</span><h1>Medicine access coordination</h1><p>Record facility-reported availability and review patient enquiries.</p></section>
 <section class="section medicine-section">
   <article class="panel access-request-panel"><h2>Report availability</h2><form method="POST">
-    <label>Medicine<select name="medicine_id" required>{% for m in medicines %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select></label>
+    <label>Medicine name<input type="search" name="medicine_name" list="provider-medicine-options" maxlength="120" placeholder="Type to search or add a medicine" autocomplete="off" required><datalist id="provider-medicine-options">{% for m in medicines %}<option value="{{ m.name }}">{% endfor %}</datalist><small>Start typing to filter the catalogue. If the medicine is not listed, enter its generic name.</small></label>
     <label>Facility<select name="facility_id" required>{% for f in facilities %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></label>
     <label>Reported status<select name="availability"><option value="unknown">Unknown / not checked</option><option value="reported_available">Reported available</option><option value="reported_unavailable">Reported unavailable</option></select></label>
     <label>Optional note<textarea name="quantity_note" maxlength="250" placeholder="Short non-sensitive note"></textarea></label>
